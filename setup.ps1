@@ -6,3 +6,5 @@ if (Test-Path ".venv") {
 
 .venv\Scripts\activate
 pip install -r requirements.txt
+
+# Hallo
