@@ -1,0 +1,132 @@
+\documentclass[11pt,DIV=16,parskip=half]{scrartcl}
+\usepackage[ngerman]{babel}
+\usepackage[T1]{fontenc}
+\usepackage{csquotes}
+\usepackage{float}
+\usepackage{prettyref}
+\input{header}
+\input{content/00_meta}
+\usepackage[font=small,skip=5pt]{caption}
+\usepackage{tabularx}
+\usepackage{makecell}
+\usepackage{harveyballs}
+\usepackage{todonotes}
+\usepackage{xltabular}
+\usepackage{subcaption}
+\usepackage[scaled=1]{helvet}
+\usepackage{caption} 
+\usepackage{setspace}
+\usepackage{pdflscape}
+\usepackage{microtype}
+\usepackage{tikz}
+\usepackage[most]{tcolorbox}
+\usetikzlibrary{shapes.geometric, arrows.meta, positioning, fit, backgrounds, calc, decorations.pathreplacing, patterns}
+\usepackage[a4paper,margin=1in,footskip=0.25in]{geometry}
+\DeclareTextFontCommand{\ba}{\bfseries\sffamily}
+
+% E-ReG war hier!
+% Hier bin ich
+% Geilo hallow 
+% was macht die kunst
+% Reduce spacing around headings
+\RedeclareSectionCommand[beforeskip=0.8\baselineskip,afterskip=0.4\baselineskip]{section}
+\RedeclareSectionCommand[beforeskip=0.6\baselineskip,afterskip=0.3\baselineskip]{subsection}
+\RedeclareSectionCommand[beforeskip=0.4\baselineskip,afterskip=0.2\baselineskip]{subsubsection}
+
+% Reduce spacing around floats (figures/tables)
+\setlength{\floatsep}{8pt plus 2pt minus 2pt}
+\setlength{\textfloatsep}{10pt plus 2pt minus 2pt}
+\setlength{\intextsep}{8pt plus 2pt minus 2pt}
+\setlength{\abovecaptionskip}{4pt}
+\setlength{\belowcaptionskip}{2pt}
+
+\selectlanguage{ngerman}
+\newrefformat{fig}{Abbildung~\ref{#1}}
+\newrefformat{tab}{Tabelle~\ref{#1}}
+\newrefformat{sec}{Abschnitt~\ref{#1}}
+\newrefformat{eq}{Gleichung~\ref{#1}}
+\newcommand{\hbf}{\harveyBallFull[4pt]}
+\newcommand{\hbh}{\harveyBallHalf[4pt]}
+\newcommand{\hbn}{\harveyBallNone[4pt]}
+\newcommand{\HB}{\harveyBallHalf[4pt]}
+\newcommand{\FB}{\harveyBallFull[4pt]}
+\newcommand{\NB}{\harveyBallNone[4pt]}
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+\newcolumntype{R}{>{\raggedleft\arraybackslash}X}
+
+\usepackage[headsepline=false,footsepline=false]{scrlayer-scrpage}
+\pagestyle{scrheadings}
+\clearscrheadfoot
+\ohead{\small\textnormal{Seite \thepage~von 17}}
+\ihead{\small\textnormal{Beschreibung des Vorhabens \ShortTitle}}
+
+\acrodef{ISW}{Institut für Steuerungstechnik der Werkzeugmaschinen und Fertigungseinrichtungen}
+\acrodef{SPS}{speicherprogrammierbare Steuerung}
+\acrodefplural{SPS}[SPSen]{speicherprogrammierbaren Steuerungen}
+\acrodef{HCBS}{hierarchisches Container-basiertes Scheduling}
+\acrodef{VM}{virtuelle Maschine}
+\acrodef{TSN}{Time-Sensitive Networking}
+\acrodef{CNC}{Computerized Numerical Control}
+\acrodef{EDF}{Earliest Deadline First Scheduling}
+\acrodef{WCET}{Worst-Case Exectuion Time}
+\acrodef{TDMA}{Time Division Multiple Access}
+\acrodef{ROS2}{Robot Operating System 2}
+\acrodef{CUC}{Cetralized User Configuration}
+\acrodef{TsnCNC}{Centralized Network Configuration}
+\acrodef{SRP}{Stream Reservation Protocol}
+\acrodef{SDM}{Software-defined Manufacturing}
+\acrodef{API}{Application Programming Interface}
+\acrodef{CRI}{Container Runtime Interface}
+\acrodef{OCI}{Open Container Initiative}
+\acrodef{TAS}{Time-Aware Shaper}
+\acrodef{PROFINET}{Process Field Network}
+\acrodef{TTEthernet}{Time-Triggered Ethernet}
+
+\begin{document}
+
+\textbf{Beschreibung des Vorhabens - Projektanträge}
+\vspace{2em}
+
+\textbf{\theApplicants}
+\vspace{1em}
+
+\textbf{\thetitle}
+\vspace{1em}
+\hrule
+\vspace{1em}
+{\setstretch{1.0}
+
+
+\input{content/04_starting_point}
+
+\input{content/06_objectives_and_work}
+
+\input{content/07_diversity}
+
+\section{Projekt- und themenbezogenes Literaturverzeichnis}
+{\setstretch{1.0}
+
+% own pubs coming first, may not exceed 10
+\newrefcontext{own}
+\printbibliography[keyword=own,heading=none,resetnumbers=true]
+
+\newrefcontext{ownpreprint}
+\printbibliography[keyword=ownpreprint,heading=none,resetnumbers=false]
+
+
+% other pubs
+\resetboldbibnames
+\newrefcontext
+\DeclareNameAlias{author}{FirstLast}
+\printbibliography[heading=none,notkeyword=own,notkeyword=ownpreprint,resetnumbers=true]
+}
+
+\input{content/08_supplement}
+
+Entfällt.
+
+\input{content/03_acronyms}
+
+\input{content/09_modules}
+
+\end{document}

@@ -1,0 +1,212 @@
+\textbf{Beschreibung des Vorhabens}
+\vspace{-0.5cm}
+
+\section{Ausgangslage}\label{sec:Ausgangslage}
+Die zunehmende Flexibilisierung der Produktion stellt wachsende Anforderungen an die Anpassungsfähigkeit und Rechenleistung industrieller Steuerungssysteme.
+Die Virtualisierung und Containerisierung von Steuerungsanwendungen ermöglicht flexible, modulare Produktionssysteme mit vereinfachter Bereitstellung und Skalierung~\cite{Queiroz.2023,Andreoli.2025}. Industrielle Steuerungssysteme wie Codesys, CtrlX (Bosch Rexroth) und TwinCAT (Beckhoff) setzen bereits auf Container mit Echtzeitbetriebssystemen. Container-Orchestrierungen wie Kubernetes dienen der automatischen Bereitstellung und Verwaltung dieser Systeme, wobei die Integration von Echtzeitanforderungen ein aktives Forschungsfeld darstellt.
+Ein wachsender Anteil industrieller Steuerungsanwendungen erfordert GPU-beschleunigte Berechnungen, etwa für Bildverarbeitung, maschinelles Lernen oder Echtzeit-Simulation. GPUs ermöglichen je nach Anwendungsfall eine deutlich schnellere Berechnung parallelisierbarer Algorithmen gegenüber CPUs~\cite{Almeida.2019,Che.2008}. Die Orchestrierung solch heterogener Systeme, die sowohl CPU- als auch GPU-Ressourcen unter Echtzeitanforderungen verwalten müssen, ist jedoch unzureichend erforscht.
+
+Als repräsentatives Anwendungsbeispiel (vgl. Abbildung~\ref{fig:01_arch_aktuell}) dient das automatisierte Handling in der Produktion. Zur Bestimmung von Griffpunkten kommen zunehmend \textit{Convolutional Neural Networks} (CNNs) zum Einsatz, die bei wechselnden Lichtbedingungen und unbekannten Objekten robuste Ergebnisse liefern~\cite{Morrison.2018,Lenz.2015}. Die Inferenzzeit des CNNs zur Griffbestimmung konnte durch architekturelle Optimierungen der Struktur des neuronalen Netzes von 13,5 Sekunden~\cite{Lenz.2015} auf 6 Millisekunden~\cite{Morrison.2018} reduziert werden, wie die Gegenüberstellung in Tabelle~\ref{tab:cnn_comparison} zeigt.
+Durch die reduzierte Inferenzzeit ist eine Griffbestimmung zur Laufzeit auf Basis von Visual Servoing denkbar. Visual Servoing, also die kontinuierliche Bildauswertung zur Roboterregelung, ermöglicht das Reagieren auf dynamische Bewegungen~\cite{Morrison.2020}. 
+
+% Original image from Word document
+\begin{figure}[b]
+    \centering
+    \includegraphics[width=0.65\textwidth]{img/image1.png}
+    \caption{Exemplarische Steuerungsarchitektur mit GPU-beschleunigter Bildverarbeitung: CPU-Tasks koordinieren GPU-Berechnungen und IO-Operationen.}\label{fig:01_arch_aktuell}
+\end{figure}
+
+
+\begin{table}[t]
+\centering
+\caption{Übersicht CNN-basierter Griffbestimmung: Ausführungsdauer und Detektionsrate bei unbekannten Objekten.}
+\label{tab:cnn_comparison}
+\small
+\begin{tabular}{lccc}
+\toprule
+\textbf{Arbeit} & \textbf{Ausführungsdauer} & \textbf{Qualität} & \textbf{Exp.-Erfolg} \\
+\midrule
+\citeauthor{Lenz.2015}~\cite{Lenz.2015} & 13,5\,s & 75,6\% & 89\% \\
+\citeauthor{Redmon.2015}~\cite{Redmon.2015} & 300\,ms & 87\% & -- \\
+\citeauthor{Kumra.2017}~\cite{Kumra.2017} & 65\,ms & 88\% & -- \\
+\citeauthor{Morrison.2018} (GPU)~\cite{Morrison.2018} & 6\,ms & -- & 91\% \\
+\citeauthor{Morrison.2020} (GPU)~\cite{Morrison.2020} & 8\,ms & 91\% & 96,6\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Bei der Ausführung und Bereitstellung als Container von Visual Servoing ergeben sich heute zwei Probleme. Der Hintergrund von Teilproblem 1 ist, dass bei GPU-beschleunigten Berechnungen CPU-Tasks, GPU-Tasks und IO-Operationen unter strikten Zeitvorgaben ausgeführt und koordiniert werden müssen. Hier weist der Stand der Technik, wie nachfolgend dargelegt wird, Lücken auf, welche ein hart echtzeitfähiges, isochrones Co-Scheduling verhindern. Isochron meint hier eine Ausführung von Workloads in klar definierten, periodischen Zeitslots.  
+
+Das zweite Teilproblem betrifft die Orchestrierung. Soll nun eine solche Echtzeitanwendung wie Visual Servoing, welche sowohl die CPU als auch die GPU verwendet, genauso mittels Container-Orchestrierung wie andere Echtzeitanwendungen, die nur die CPU verwenden, bereitgestellt werden, ist dies mit den Methoden des Stands der Technik, wie unten dargelegt wird, nicht möglich. Hintergrund ist, dass sowohl echtzeitfähiges CPU-GPU-Co-Scheduling als auch die passenden Orchestrierungsmethoden fehlen. Letztere berücksichtigen nicht die Bedarfe von Echtzeitanwendungen hinsichtlich GPU und CPU und sind daher nicht imstande, die Einhaltung von Latenzen zu garantieren.  
+
+
+Dabei liegt die zentrale Herausforderung der Orchestrierung in Folgendem: Container müssen auf Rechnerknoten verteilt, CPU- und GPU-Ressourcen unter Echtzeitanforderungen zugewiesen und das deterministische Zusammenspiel aller Komponenten sichergestellt werden. Bestehende Container-Orchestrierungen wie Kubernetes bieten zwar GPU-Unterstützung, jedoch ohne Echtzeitgarantien. Echtzeit-Erweiterungen für Container-Orchestrierungen wiederum berücksichtigen keine GPU-Ressourcen.
+
+Hieraus ergibt sich die zentrale Forschungsfrage: Mit welcher Methodik kann die echtzeitfähige Orchestrierung von virtualisierten Steuerungsanwendungen mit CPU/GPU-Co-Scheduling erreicht werden, die deterministische Ausführungsgarantien gewährleistet?
+
+\subsubsection*{Stand der Forschung und eigene Vorarbeiten}
+
+Um die Bereitstellung virtualisierter Steuerungsanwendungen zu ermöglichen, werden zwei Teillösungen benötigt. (1) Eine echtzeitfähige Methode für GPU-Berechnungen sowie darauf aufbauend ein echtzeitfähiges CPU-GPU-Co-Scheduling und (2) eine übergeordnete Methode zur Orchestrierung im Kontext der Steuerungstechnik. Diese umfasst die Beschreibung von Echtzeitanforderungen für ganze Steuerungsanwendungen mit integrierten CPU-GPU-Berechnungen. Der zweite Bestandteil ist eine Methodik, um CPU- und GPU-Ressourcen im Zuge der Orchestrierung zu ermitteln, die die Echtzeitanforderungen, also eine minimale und maximale Latenz sowie einen definierten Jitter, entsprechend erfüllen.
+Nachfolgend wird der Stand der Technik zu diesen Unterpunkten erläutert und das Defizit abgeleitet.
+
+\underline{(1) CPU-GPU-Co-Scheduling}\label{sec:GPU_RT}
+
+Die Beschleunigung von parallelisierbaren Berechnungen mit GPUs ist ein etabliertes Vorgehen in der Wissenschaft~\cite{Che.2008}. Bei der Inferenz von CNNs ermöglichen GPUs eine 60- bis 100-fach schnellere Berechnung gegenüber CPUs~\cite{Almeida.2019}. Die Verarbeitungspipeline bei GPU-beschleunigten Anwendungen umfasst typischerweise CPU-Phasen (Preprocessing), GPU-Phasen (Hauptberechnung) und weitere CPU-Phasen (Postprocessing), wie in Abbildung~\ref{fig:01_pipeline} dargestellt.
+
+\begin{figure}[h]
+    \centering
+    \includegraphics[width=0.75\textwidth]{img/image3.png}
+    \caption{Verarbeitungspipeline bei GPU-beschleunigten Echtzeitanwendungen: CPU- und GPU-Phasen müssen koordiniert werden.}\label{fig:01_pipeline}
+\end{figure}
+
+Für den industriellen Einsatz sind geringe Ausführungszeiten allein nicht ausreichend. Ein Echtzeitsystem produziert ein Ergebnis innerhalb strenger zeitlicher Vorgaben, wobei die Korrektheit sowohl von der inhaltlichen Richtigkeit als auch vom Zeitpunkt der Verfügbarkeit abhängt~\cite{Kopetz.2011}. Die zeitlichen Anforderungen werden durch Latenz (Zeit zwischen Ereignis und Ergebnis) und Jitter (Schwankung der Latenz) charakterisiert~\cite{Buttazzo.2011}. Ohne Echtzeitgarantien kann z.~B. nicht zuverlässig auf hochdynamische Bewegungen reagiert werden, da unvorhergesehene Verzögerungen auftreten können.
+
+GPUs wurden ursprünglich nicht für harte Echtzeitsysteme entwickelt, weshalb die Echtzeitfähigkeit ein aktives Forschungsthema darstellt. Das interne Verhalten von GPUs, also z.~B. das interne Scheduling und Speichermanagement, ist schlecht dokumentiert, proprietär und kann sich ohne Ankündigung des Herstellers ändern~\cite{Yang.2018,Otterness.2017}. Diese Intransparenz erschwert die Erfüllung der fundamentalen Anforderung der Echtzeitfähigkeit.
+
+Für die Realisierung echtzeitfähiger GPU-Anwendungen sind mehrere Aspekte relevant (vgl. Abbildung~\ref{fig:01_system})~\cite{Schmidt.2021}.
+
+\begin{figure}[h]
+    \centering
+    \includegraphics[width=0.55\textwidth]{img/image4.png}
+    \caption{Systemaufbau für GPU-beschleunigte Steuerungsanwendungen: CPU, GPU und IO-Geräte müssen von der Orchestrierung koordiniert werden.}\label{fig:01_system}
+\end{figure}
+
+Beim \textit{Speichermanagement} entsteht bei dedizierten GPUs durch das Kopieren zwischen CPU- und GPU-Speicher eine relativ hohe Latenz, wie Tabelle~\ref{tab:gpu_memory} verdeutlicht. Die Speichertransferzeit kann dabei die Inferenzzeit übersteigen. Techniken wie GPUDirect ermöglichen den direkten Transfer von IO-Geräten zum GPU-Speicher und können diesen Overhead eliminieren. Bei integrierten GPUs teilen sich CPU und GPU denselben Speicher, was den Kopieraufwand eliminiert, aber zu gegenseitiger Blockierung führen kann~\cite{Ali.2018,Capodieci.2017}.
+
+\begin{table}[h]
+\centering
+\caption{Inferenz- und Speicherkopierzeiten für tiny-yolo-v2 auf einer dedizierten NVIDIA GTX 980 GPU (eigene Messung). }
+\label{tab:gpu_memory}
+\small
+\begin{tabular}{ccc}
+\toprule
+\textbf{Transfer CPU$\rightarrow$GPU} & \textbf{Inferenzzeit CNN} & \textbf{Transfer GPU$\rightarrow$CPU} \\
+\midrule
+2,839\,ms & 2,586\,ms & 0,024\,ms \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Ein weiterer Aspekt ist das \textit{GPU-Scheduling}. Für das drei Ansätze identifiziert werden können~\cite{Schmidt.2021}: Der erste Ansatz modifiziert den GPU-Treiber für Echtzeitscheduling~\cite{Kato.2011,Schnitzer.2019}, was jedoch bei proprietären Treibern für jede Version neu erfolgen muss. Der zweite Ansatz implementiert Scheduling auf Applikationsebene durch persistente GPU-Kernel~\cite{Gupta.2012,Liang.2015}, wobei existierende Bibliotheken nicht verwendbar sind. Ein dabei wenig untersuchter Ansatz sind Green-Threads, bei denen der persistente GPU-Kernel genutzt wird, um kooperatives, nicht-präemptives GPU-Scheduling zu realisieren. Der dritte Ansatz nutzt native Features wie Stream-Prioritäten und Preemption~\cite{Golyanik.2017,Hartmann.2019} mit geringerem Entwicklungsaufwand. 
+
+Ein wesentlicher Unterschied zwischen den bestehenden Ansätzen betrifft die Art der Zeitanforderungen. Die Literatur unterscheidet grundlegend zwischen \textit{deadlinebasiertem} und \textit{isochronem} Scheduling~\cite{Kopetz.2011,Buttazzo.2011}. Bestehende GPU-Scheduling-Ansätze sind überwiegend \textit{deadlinebasiert}~\cite{Zou.2023,Golyanik.2017,Hartmann.2019,Zhou.2018,Xiang.2019}. \citeauthor{Zou.2023}~\cite{Zou.2023} präsentieren RTGPU mit Gang-EDF-Scheduling für harte Deadlines, während die Autoren von~\cite{Zhou.2018} mit S³DNN deadline-aware DNN-Scheduling realisieren. \citeauthor{Xiang.2019}~\cite{Xiang.2019} entwickeln pipelined CPU/GPU-Scheduling für Multi-DNN-Inferenz ebenfalls unter Deadline-Constraints. 
+
+Bei allen genannten Ansätzen wird lediglich eine obere Schranke für die Fertigstellung einer Berechnung z.~B. mittels Response-Time-Analysen garantiert, jedoch ohne Aussage über den Startzeitpunkt oder den Jitter der Aktivierung- und Antwortzeit. Dies erschwert den Einsatz bei isochronen Echtzeitanwendungen, die eine Ausführung in definierten Zeitpunkten mit festem Startzeitpunkt notwendig machen~\cite{Buttazzo.2011,Kopetz.2011}. Die zeitlichen Anforderungen werden durch drei Parameter charakterisiert: die Periode~$P$ (Abstand zwischen aufeinanderfolgenden Ausführungen), die Latenz~$L$ (Zeit zwischen Ereignis und Ergebnis) und den Jitter~$J$ (Schwankung der Latenz zwischen Zyklen). Während Deadline-Scheduling lediglich $L < D$ garantiert, erfordert isochrones Scheduling zusätzlich $J < J_{max}$ mit typischen Anforderungen von $J_{max} < 100\,\mu s$ in der Antriebstechnik~\cite{Kopetz.2011}.
+% \citeauthor{Verner.2014}~\cite{Verner.2014} zeigen für Multi-GPU-Systeme, dass periodisches Scheduling mit deterministischen Zeitschlitzen eine 74\% höhere Auslastung gegenüber klassischem Deadline-Scheduling erreicht. Diese Erkenntnis wurde jedoch bisher nicht auf CPU/GPU-Co-Scheduling für Steuerungsanwendungen übertragen.
+
+\underline{Vorarbeit des ISW:} In~\cite{Schmidt.2021} wurden Konzepte zur GPU-Verwendung unter Echtzeitbedingungen analysiert und die Integration in industrielle Steuerungssysteme untersucht. Es konnte gezeigt werden, dass die Berechnung von CNNs auf einer GPU im Echtzeitkontext einer SPS grundsätzlich möglich ist, wobei eine Mehrfachnutzung der GPU und das IO-Speicherhandling nicht betrachtet wurden. 
+
+\underline{Eigene Vorarbeiten:} Ergänzend wurden in~\cite{Walker.2024.DSL} Ansätze für eine domänenspezifische Sprache zur Beschreibung verteilter Echtzeitsysteme entwickelt, die als Grundlage für die formale Modellierung von CPU/GPU-Abläufen dienen kann.
+Im Rahmen eines vom ISW beantragten DFG-Projekts zur echtzeitfähigen GPU-Parallelisierung für die virtuelle Inbetriebnahme (EKoVIP) wird die Integration von GPUs in zeitdeterministische Co-Simulationen untersucht. Der Fokus dort liegt auf der GPU-beschleunigten Physiksimulation für die Kollisionsberechnung. Im vorliegenden Antrag wird der Fokus hingegen auf das anwendungsunabhängige, isochron echtzeitfähige \textit{CPU-GPU-Co-Scheduling} gelegt, wobei mehrere heterogene Workloads unter isochronen Echtzeitanforderungen koordiniert werden müssen.
+
+\underline{Fazit:} Zusammenfassend ergeben sich drei Defizite im Stand der Technik, die auch in den eigenen Vorarbeiten noch nicht gelöst wurden: (1)~Bestehende GPU-Scheduler optimieren auf Deadline-Einhaltung statt auf die Kriterien der Einhaltung von Zeitfenstern sowie Aktivierungs- und Ausführungsjitter, (2)~die Kopplung von CPU- und GPU-Zeitverhalten wird nicht als integriertes Problem betrachtet, und (3)~periodische Ausführungsmuster mit garantierten Startzeitpunkten werden nicht unterstützt. 
+
+\underline{(2) Orchestrierung von Anwendungen mit CPU-GPU-Workloads im Kontext der Steuerungstechnik}\label{sec:Container_GPU}
+
+Die Verarbeitung auf einer GPU erfolgt grundsätzlich nicht unabhängig von der CPU. Ein Task auf der CPU koordiniert die Ausführung auf der GPU durch eine Sequenz von Operationen. Dazu gehören die Speicherallokation, das Kopieren von Daten zur GPU, die Ausführung des GPU-Kernels, das Rückkopieren der Ergebnisse und die Speicherfreigabe~\cite{Yang.2018}. Aufgrund dieser starken Kopplung müssen bei Echtzeitanwendungen CPU- und GPU-Ausführung gemeinsam betrachtet werden. GPU-Hersteller stellen Entwicklungskits wie das proprietäre CUDA von Nvidia oder das standardisierte OpenCL, das von Intel und AMD verwendet wird, zur Verfügung, um diese Koordination umzusetzen.
+In der Steuerungstechnik sind zusätzliche Aufgaben wie die Feldbusanbindung oder die Steuerungslogik Echtzeitaufgaben, die auf der CPU ausgeführt werden und somit den Schedulingaufwand nochmals vergrößern.
+
+Für die Integration von GPUs in Steuerungsarchitekturen existieren nur wenige Arbeiten. \citeauthor{Maceina.2017}~\cite{Maceina.2017} analysieren die Verwendung von GPUs bei Kernkraftprozessen und erreichen Matrixberechnungen in 2,7\,ms mit einem Jitter von 50\,µs, wobei Details zur Steuerungskopplung fehlen. \citeauthor{Bamakhrama.2019}~\cite{Bamakhrama.2019} verwenden GPU-beschleunigte Co-Simulation in der Wafer-Produktion ohne Echtzeitgarantien. In Arbeiten des ISW~\cite{Schmidt.2021} wurden vier mögliche Architekturen zur Kommunikation zwischen GPU und SPS aufgestellt und experimentell validiert.
+Ein systematisches Ausführungsmodell, das die zeitlichen Zusammenhänge zwischen CPU- und GPU-Ausführung für Steuerungsanwendungen beschreibt, fehlt jedoch im Stand der Technik. Insbesondere die Beschreibbarkeit des gewünschten Zeitverhaltens und die Integration in formale Schedulabilityanalysen sind ungelöst.
+
+Die Verwaltung und das Ausrollen, also die Orchestrierung, von verschiedenen Softwarediensten erfolgt wie eingangs beschrieben heutzutage mittels Virtualisierungstechnologien, die Ressourcen einheitlich abstrahieren und so eine feingranulare Konfiguration eines Systems ermöglichen. Dies eignet sich insbesondere für verteilte Echtzeitsysteme.
+Die Integration von GPU-Ressourcen in Echtzeit-Container-Orchestrierungen ist dabei ein offenes Forschungsfeld. Das NVIDIA Device Plugin für Kubernetes ermöglicht zwar die Zuweisung von GPUs an Container, jedoch ohne Echtzeitgarantien~\cite{NVIDIADevicePlugin.2024}. Time-Slicing und Multi-Instance GPU (MIG) erlauben die Aufteilung von GPUs, aber ohne deterministisches Scheduling. Existierende Arbeiten zur Echtzeit-Container-Orchestrierung wie RT-Kubernetes~\cite{Fiori.2022}, REACT~\cite{Struhar.2021,Struhar.2024} oder K4.0s~\cite{Barletta.2024} berücksichtigen GPU-Ressourcen entweder gar nicht oder nur statisch ohne Echtzeitanforderungen.
+
+\underline{Eigene Vorarbeiten:} In eigenen Vorarbeiten wurde ein DAG-basiertes Container-Scheduling mit bedarfsgerechter Ressourcenzuweisung entwickelt~\cite{Walker.202.DAG}. Die Orchestrierung heterogener Echtzeitsteuerungscontainer~\cite{Walker.2024.Orch} adressiert CPU-Scheduling, und verwandte Arbeiten zeigen Methoden zur Isolation~\cite{Walker.2023.Isol} sowie zur kombinierten Orchestrierung von Containern und Time-sensitive Networking (TSN)~\cite{Walker.2024.TSNKub}. Scheduling-Algorithmen für verteilte Echtzeitanwendungen wurden in~\cite{Walker.2025.Scheduling} entwickelt. 
+Container für industrielle Steuerungen wurden bereits früh untersucht~\cite{Tasci.2020.Modular}, und Endpunktarchitekturen für TSN-basierte verteilte Echtzeitsysteme beschrieben~\cite{Oechsle.2024.TSN}. Die Kombination von Container-Orchestrierung mit GPU-Echtzeitscheduling wurde jedoch bisher nicht realisiert.
+
+\subsubsection*{Bewertung des Stands der Technik}\label{sec:02_Container_Orchestrierung}
+
+Zur systematischen Bewertung werden sechs Kriterien herangezogen, die die wesentlichen Aspekte der GPU-Integration in Echtzeit-Container-Systeme und deren Orchestrierung erfassen (vgl. Tabelle~\ref{tab:kriterien}):
+
+\begin{table}[h]
+\centering
+\caption{Bewertungskriterien für GPU-Integration in Echtzeit-Container-Systeme.}
+\label{tab:kriterien}
+\footnotesize
+\begin{tabularx}{\textwidth}{p{1cm}p{2.5cm}X}
+\toprule
+\textbf{Nr.} & \textbf{Kriterium} & \textbf{Beschreibung} \\
+\midrule
+K1 & Isochrone Echtzeit & Unterstützung isochroner Zeitfenster (definierte Start-/Ausführungszeit, Jitter) bei GPU-beschleunigten Echtzeitanwendungen. \\
+K2 & Echtzeitscheduling & Schedulingverfahren für CPU- und GPU-Ressourcen unter Echtzeitanforderungen. \\
+K3 & GPU-Ressourcen & Berücksichtigung von GPU-Speicher, Rechenkapazität und Scheduling bei der Orchestrierung. \\
+K4 & CPU/GPU-Kopplung & Gemeinsame Betrachtung von CPU- und GPU-Scheduling für deterministische End-zu-End-Ausführung. \\
+K5 & Ausführungsmodell & Formales Modell zur Beschreibung der zeitlichen Zusammenhänge zwischen CPU- und GPU-Phasen. \\
+K6 & Deployment-Optimierung & Anforderungsgetriebene Berechnung optimaler Deploymentkonfigurationen für CPU- und GPU-Ressourcen. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Die Bewertung in Tabelle~\ref{tab:02_Orchestrierung_Bewertung} zeigt, dass keine existierende Lösung alle Kriterien erfüllt. 
+
+{\small
+\begin{xltabular}{\textwidth}{p{6cm}cccccc}
+    \caption{Bewertung des Stands der Technik: Orchestrierung von Echtzeitcontainern mit GPU-Unterstützung.}
+    \label{tab:02_Orchestrierung_Bewertung} \\
+
+    \toprule
+    & \multicolumn{6}{c}{Bewertungskriterien} \\\cline{2-7}
+    Publikation & K1 & K2 & K3 & K4 & K5 & K6 \\
+    & Iso. & RT-Sched. & GPU-Res. & Kopplung & Modell & Deploy \\
+    \toprule
+    \endfirsthead
+
+    \multicolumn{7}{c}{\tablename\ \thetable{} -- Fortsetzung} \\
+    \toprule
+    \endhead
+
+    \bottomrule
+    \multicolumn{7}{r}{{Fortsetzung auf nächster Seite}} \\
+    \endfoot
+    \endlastfoot
+
+    RT-OpenStack~\cite{Xi.2015}                                       & \NB & \HB & \NB & \NB & \NB & \NB \\
+    \citeauthor{Cucinotta.2023}~\cite{Cucinotta.2023}                 & \NB & \HB & \NB & \NB & \NB & \NB \\
+    RT-Kubernetes~\cite{Fiori.2022}                                   & \NB & \HB & \NB & \NB & \NB & \NB \\
+    REACT~\cite{Struhar.2021,Struhar.2024}                            & \NB & \HB & \NB & \NB & \NB & \NB \\
+    k4.0s~\cite{Barletta.2024}                                        & \HB & \HB & \HB & \NB & \NB & \NB \\
+    NVIDIA Device Plugin~\cite{NVIDIADevicePlugin.2024}               & \NB & \NB & \HB & \NB & \NB & \NB \\
+    \citeauthor{Hong.2022}~\cite{Hong.2022}                           & \NB & \HB & \HB & \NB & \NB & \NB \\
+    \citeauthor{Schmidt.2021}~\cite{Schmidt.2021}                     & \HB & \NB & \HB & \HB & \NB & \NB \\
+    \citeauthor{Maceina.2017}~\cite{Maceina.2017}                     & \HB & \NB & \HB & \NB & \NB & \NB \\
+    \midrule
+    Eigene Vorarbeiten~\cite{Walker.2024.Orch,Walker.2023.Isol,Walker.2024.TSNKub,Walker.2024.DSL,Walker.2025.Scheduling,Oechsle.2024.TSN,Tasci.2020.Modular}         & \FB & \FB & \HB & \NB & \HB & \NB \\
+    \bottomrule
+    \multicolumn{7}{>{\hsize=\textwidth \centering\arraybackslash}X}{
+        \makecell[l]{\textbf{Legende:} \NB~Nicht betrachtet \quad \HB~Teilweise betrachtet \quad \FB~Vollständig erfüllt}
+    } \\
+    %
+\end{xltabular}
+}
+Bestehende Arbeiten zur GPU-Echtzeit~\cite{Schmidt.2021,Maceina.2017} betrachten isolierte Systeme ohne Container-Orchestrierung. Container-Orchestrierungen~\cite{Fiori.2022,Struhar.2021,Barletta.2024} unterstützen CPU-Echtzeitscheduling, berücksichtigen jedoch keine GPU-Ressourcen oder deren echtzeitfähige Zuweisung. Das NVIDIA Device Plugin und verwandte Ansätze~\cite{Hong.2022} ermöglichen lediglich eine GPU-Zuweisung ohne Echtzeitgarantien. 
+
+\subsubsection*{Zusammenfassung und Handlungsbedarf}
+\vspace{-3mm}
+Die Analyse des Stands der Technik zeigt, dass bestehende Ansätze zur Orchestrierung von Echtzeitcontainern keine systematische Integration von GPU-Ressourcen bieten. Drei wesentliche Lücken können identifiziert werden:
+
+Erstens fehlt eine Methodik zur \textit{CPU/GPU-Echtzeit-Kopplung} in Container-Umgebungen. Die bisherigen Arbeiten betrachten GPU-Scheduling isoliert von der Container-Orchestrierung. Die gemeinsame Betrachtung von CPU- und GPU-Ressourcen unter Echtzeitanforderungen, wie sie für Visual-Servoing-Anwendungen erforderlich ist, wurde bisher nicht adressiert.
+Zweitens existiert kein formales \textit{Ausführungsmodell} zur Beschreibung der zeitlichen Zusammenhänge zwischen CPU- und GPU-Ausführung in Steuerungsanwendungen. Für eine Schedulabilityanalyse und die Ableitung von Echtzeitgarantien ist jedoch ein solches Modell zwingend erforderlich. Die Beschreibbarkeit des gewünschten Zeitverhaltens ist im Stand der Technik nicht gegeben.
+Drittens fehlen Algorithmen zur \textit{Deployment-Optimierung}, die sowohl CPU- als auch GPU-Ressourcen unter Echtzeitanforderungen berücksichtigen. Die automatische Berechnung optimaler Deployments für heterogene Rechnerknoten mit GPUs wurde bisher nicht betrachtet.
+
+Die eigenen Vorarbeiten adressieren bereits die Kriterien K1 (Isochrone Echtzeit) und K2 (Echtzeitscheduling) sowie teilweise K3 (GPU-Ressourcen) und K5 (Modell). Die Arbeiten zu modularen Softwarecontainern~\cite{Tasci.2020.Modular} und zur Isolation von Containerressourcen~\cite{Walker.2023.Isol} bilden die Grundlage für die sichere Ausführung heterogener Anwendungen. Die DAG-basierte Ressourcenzuweisung~\cite{Walker.202.DAG} und das Scheduling verteilter Applikationen~\cite{Walker.2025.Scheduling} ermöglichen eine echtzeitfähige Orchestrierung. Die Ansätze zur domänenspezifischen Modellierung~\cite{Walker.2024.DSL} liefern Konzepte für formale Ausführungsmodelle. Die Analyse von wait-free Datenzugriffsstrukturen~\cite{10.1007/978-3-032-03698-8_22} adressiert die Inter-Prozess-Kommunikation für containerisierte Echtzeitmodule. Die Integration von TSN und Containerorchestrierung~\cite{Walker.2024.TSNKub,Oechsle.2024.TSN} sowie die Arbeiten zum Software-Defined Manufacturing~\cite{Oechsle.2023.SDM,Naubauer.2023.SDM} zeigen die praktische Umsetzbarkeit in industriellen Umgebungen. Basierend auf diesen Vorarbeiten werden im Rahmen dieses Vorhabens die Kriterien K4 (CPU/GPU-Kopplung), K5 (Ausführungsmodell) und K6 (Deployment-Optimierung) adressiert, um eine vollständige Methodik für die Orchestrierung virtualisierter Echtzeit-Anwendungen mit CPU/GPU-Co-Scheduling zu entwickeln.
+
+\newtcolorbox{changemark}{enhanced jigsaw,breakable,colback=white,colframe=white,boxrule=0pt,sharp corners,left=0pt,right=0pt,top=0pt,bottom=0pt,boxsep=0pt,before skip=0pt,after skip=0pt,borderline east={1.5pt}{-8pt}{blue}}
+
+\vspace{3mm}
+\begin{changemark}
+\subsubsection*{Originalität, wissenschaftliches Risiko und Mehrwert des Vorhabens}
+
+\underline{Originalität:} Neu ist nicht die Kombination bekannter Einzelbausteine, sondern der Übergang von der isolierten Betrachtung der Echtzeitfähigkeit spezifischer GPU-Berechnungen hin zu einer \emph{Ende-zu-Ende-Garantie} über CPU-Berechnungsphasen, GPU-Berechnungsphasen und IO innerhalb einer Steuerungsanwendung hinweg. Bestehende Analysen~\cite{Zou.2023,Xiang.2019} setzen ein ereignisgesteuertes Paradigma voraus. Die bestehenden Methoden werden im Vorhaben um eine Methodik zur deterministischen, zeitgesteuerten, isochronen Ausführung erweitert und mit einer Deployment-Optimierung verknüpft, die das Ausführungsmodell als Eingabe nutzt. Dies ermöglicht die Bereitstellung von virtualisierten Steuerungsanwendungen mit isochronen Echtzeitanforderungen, die sowohl GPU- als auch CPU-Berechnungen enthalten. Dabei wird die Orchestrierung zur gezielten, anforderungsgetriebenen Ressourcenzuteilung mit Ziel-Latenzen als Eingangsparameter befähigt. Weiterhin werden neue Erkenntnisse hinsichtlich der Echtzeitgarantien vorherrschender Rechnersystemarchitekturen (dedizierte GPU und integrierte GPU, vgl. Kapitel 2, AP1) ermittelt. So werden architekturelle Grenzen aufgedeckt, die bei der Auslegung von GPU-beschleunigten Steuerungsanwendungen berücksichtigt werden können.
+
+\vspace{2mm}
+\underline{Wissenschaftliches Risiko:} Das Kernrisiko ist die Intransparenz des GPU-internen Schedulings~\cite{Yang.2018,Otterness.2017}. Es ist offen, ob sich auf Standardhardware ohne Herstellerunterstützung hinreichende Jitter-Grenzen für kleine Zykluszeiten im Sub-Millisekunden-Bereich erreichen lassen und ob ein abstraktes Ausführungsmodell diese Grenzen nicht nur messbar, sondern auch analytisch beschreibbar macht. Auch hier sind die Erkenntnisse hinsichtlich von Einschränkungen, die sich aus den verschiedenen Rechnersystemarchitekturen ergeben, von Nutzen. Weitere Risiken sind die Skalierbarkeit der Deployment-Optimierung, da der Berechnungsaufwand mit Knoten- und Containeranzahl wächst, und die Übertragbarkeit auf andere GPU-Generationen. Diesen Risiken wird durch ein mehrstufiges Vorgehen begegnet. Zunächst werden die Timing-Annahmen an realer und unterschiedlicher Hardware messtechnisch abgesichert (AP1), das Modell wird mit konservativen Schranken formuliert (AP2), und für die Optimierung steht ein heuristischer Fallback neben der exakten Lösung zur Verfügung (AP3). Auch Teilergebnisse, etwa die Angabe, unter welchen Bedingungen und welchen Rechnersystemarchitekturen isochrones GPU-Scheduling garantierbar ist und unter welchen nicht, sind wissenschaftlich verwertbar.
+
+\vspace{2mm}
+\underline{Erwarteter Erkenntnisgewinn:} Das Vorhaben schafft Klarheit, (i) unter welchen Randbedingungen GPU-Ausführung in Container-Umgebungen isochron mit begrenztem Jitter möglich ist, (ii) wie sich CPU/GPU-gekoppelte Steuerungsanwendungen formal so beschreiben lassen, dass Schedulability und obere Antwortzeitschranken analysierbar sind, und (iii) wie Ressourcenbedarf und Container-Platzierung automatisiert aus Echtzeitanforderungen abgeleitet werden können. Der Erkenntnisgewinn reicht über den Anwendungsfall Visual Servoing hinaus und ist auf weitere GPU-beschleunigte Echtzeitanwendungen, etwa Echtzeit-Simulation oder Bildverarbeitung, übertragbar.
+
+\vspace{2mm}
+\underline{Mehrwert des Vorhabens:} Der Mehrwert des Vorhabens liegt in der mehrschichtigen Befähigung von Orchestrierungslösungen von der reinen Ausführung bis hin zur anforderungsgetriebenen Bereitstellung modularer, virtualisierter Steuerungsanwendungen, die heterogene Workloads kombinieren. Die Bereitstellung virtualisierter SPSen (englisch: vPLCs) ist bereits heute möglich, allerdings beschränkt sie sich unter Berücksichtigung harter Echtzeit bislang auf heterogene CPU-Workloads (vgl. Seite 5 ff.). Angesichts des zunehmenden Einsatzes künstlicher Intelligenz als integraler Bestandteil von Steuerungsanwendungen ermöglicht die im Vorhaben erarbeitete Methodik eine einfachere Integration von KI-Algorithmen in Produktionssysteme. Anstelle isolierter Hardwarelösungen in Form von Beschleunigern für hochparallele Berechnungen innerhalb der Maschine können GPU-Workloads künftig schneller als Software-Update in Produktionssysteme integriert werden.
+Bei klassischen Hardware-Insellösungen kann der steigende Bedarf an GPU-Ressourcen dazu führen, dass GPU-Hardware manuell nachgerüstet werden muss. Dies ist mit erhöhten Wartezeiten und einem wiederkehrenden Nachrüstbedarf in kurzen Zyklen verbunden. Die im Vorhaben erarbeitete Methodik bietet hingegen das Potenzial, GPU-Ressourcen flexibler und bedarfsgerechter bereitzustellen und dadurch den Aufwand für hardwareseitige Erweiterungen zu reduzieren.
+Ein weiterer Mehrwert liegt in dem erarbeiteten deterministischen GPU/CPU-Co-Scheduling. Neben KI-Algorithmen können hier auch Vision-Algorithmen~\cite{FENG2019309} profitieren. Auch bei klassischen Steuerungsanwendungen wie z. B. CNC-Kernen, Echtzeit-Simulationen~\cite{LINK2025102848} und der modellprädiktiven Regelung von Robotern~\cite{adabag2024mpcgpu} und autonom navigierenden Transportsystemen~\cite{PHUNG201711883} lassen sich durch paralleles Rechnen auf GPUs Algorithmen beschleunigen. Durch die Methodik des Vorhabens des deterministischen Co-Schedulings und die erarbeiteten Grenzen, z. B. die Latenzen beim Wechsel zwischen GPU- und CPU-Phasen, können entsprechende Forschungen in diese Richtung zukünftig einfacher realisiert werden. Daher wird großer Wert auf die Open-Source-Veröffentlichung von Messdaten und im Vorhaben entstandenen Quellcode gelegt (vgl. Kapitel 2.4).
+\end{changemark} 

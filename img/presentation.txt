@@ -1,0 +1,14 @@
+__unused__
+00_Example_1
+00_Example_2
+04_Isolation_Container_Runtimes
+04_OS_Basics
+02_Basics_Betriebssysteme
+04_Konzept_Isolation
+01_Forschungsfrage
+04_Dreieck
+04_Unikernel
+05_Arbeitsprogramm
+05_Gantt
+08_Schaufenster
+08_Schaufenster_Schema

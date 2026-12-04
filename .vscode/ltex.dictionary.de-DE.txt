@@ -1,0 +1,16 @@
+Hostschnittstelle
+Unikernel
+Compute-Infrastruktur
+Scheduling
+Schedulingverfahren
+Schedulinglatenz
+Unikernels
+Nabla
+Userspace
+Schedulings
+Deplyomentheit
+Ausnutzbarkeit
+Echtzetischeduling
+Gast-Scheduler
+anforderungsgetriebenen
+architekturelle

@@ -1,0 +1,126 @@
+\section{Beantragte Module/Mittel}
+% Explain each item for each applicant (stating last name, first name).
+
+\subsection{Basismodul}
+
+\subsubsection{Personalmittel}
+Für die Bearbeitung der wissenschaftlichen Fragestellungen des Antrags wird eine Förderung im Umfang der Stelle eines wissenschaftlichen Mitarbeiters (EG 13 TV-L) beantragt. Eine Einstufung nach TVÖD EG 13 ist notwendig, da die Untersuchungen die Einstellung einer entsprechend qualifizierten Vollzeitkraft erfordern.
+Während der gesamten Projektlaufzeit unterstützt eine studentische Hilfskraft (19 h/Woche) den wissenschaftlichen Mitarbeiter bei der prototypischen Implementierung der Konzepte und der Umsetzung sowie Analysen des Demonstrators. Die studentische Hilfskraft sorgt für die Umsetzung der Framework-Komponenten in AP1 und der notwendigen Mikro- und Makrobenchmarks für die wissenschaftlich erarbeiteten Ergebnisse.
+\vspace{3mm}
+\begin{changemark}
+\begin{tabularx}{\textwidth}{LLLp{3cm}}
+    \toprule
+    \textbf{Personalstelle} & \textbf{Aufgabe} & \textbf{Stelle} & \textbf{Monate/Kosten} \\
+    \toprule
+    Wissenschaftliche/r Mitarbeiter/in & Bearbeitung der wissenschaftlichen Fragestellungen (AP1-AP4) & 1,0 Stelle, EG 13 TV-L & 24 \\
+    \midrule
+    Studentische Hilfskraft & Unterstützung bei Implementierung und Versuchsdurchführung & 1,0 Stelle, 19~h/Woche, 21,49~€/h  & 42.465,00~€\\
+    \bottomrule
+\end{tabularx}
+\end{changemark}
+
+\subsubsection{Sachmittel}
+
+\subsubsubsection{Geräte bis 10.000 Euro, Software und Verbrauchsmaterial}
+
+Für die Entwicklung und Validierung der GPU-Echtzeit-Methodik in AP~1 bis AP~4 wird eine heterogene GPU-Compute-Umgebung benötigt. Neben der bereits vorhandenen dedizierten GPU (NVIDIA RTX A6000, vgl. Abschnitt~\ref{sec:ApparativeAusstattung}) wird eine Plattform mit integrierter GPU benötigt, bei der CPU und GPU denselben Speicher teilen. Dies ermöglicht die Untersuchung des im Stand der Technik identifizierten Vorteils eliminierter Speichertransferlatenzen~\cite{Ali.2018,Capodieci.2017}. Der NVIDIA Jetson AGX Thor ist für Echtzeit-Robotikanwendungen ausgelegt und bietet mit 128~GB vereintem Speicher eine ideale Plattform für den Vergleich von dedizierter und integrierter GPU im Visual-Servoing-Demonstrator.
+\vspace{3mm}
+\begin{changemark}  
+\begin{tabularx}{\textwidth}{p{0.5cm}>{\raggedright}p{7cm}p{1cm}RR}
+    \toprule
+    \textbf{Pos.} & \textbf{Bezeichnung} & \textbf{Stk.} & \textbf{Einzelpreis inkl. MwSt.} & \textbf{Gesamtpreis inkl. MwSt.}\\
+    \toprule
+    1 & NVIDIA Jetson AGX Thor Developer Kit -- Plattform mit integrierter GPU (Blackwell-Architektur, 2560 GPU-Kerne, 128~GB LPDDR5X Unified Memory, 14-Kern ARM CPU). Ermöglicht Vergleich von dedizierter vs. integrierter GPU hinsichtlich Speichertransferlatenzen für isochrone Echtzeit. & 1 & 6.799,20~€ & 6.799,20~€ \\
+    % 2 & Karbon 803 Industrie-PC mit Intel Core i9-13900E (Raptor Lake, 24 Kerne) und integrierter Intel UHD Graphics 770 -- Echtzeitfähige x86-Plattform mit integrierter GPU für den Vergleich von Unified Memory auf Intel-Architektur. Unterstützt OpenCL und SYCL. & 1 & 5.181,22 ~€ & 5.181,22~€\\
+    \midrule
+    2 & Intel RealSense Depth Camera D456 -- RGB-D Kamera mit Global Shutter für den Visual-Servoing-Demonstrator in AP~4. Bis zu 90~fps bei 1280$\times$720 Tiefenauflösung, IP65-zertifiziert, integrierte IMU für 6-DOF-Daten. Reichweite 0,4--10~m. & 1 & 609,95~€ & 609,95~€\\
+    \bottomrule
+    & & & \textbf{Gesamt:} & 7.410.00~€ \\
+    \bottomrule
+ \end{tabularx}
+\end{changemark}
+
+\subsubsubsection{Reisemittel}\label{sec:travel}
+
+
+Der Austausch mit anderen Wissenschaftlern ist unerlässlich für die fachliche Weiterentwicklung des wissenschaftlichen Mitarbeiters und soll durch Besuche fachspezifischer Konferenzen gestärkt werden.
+
+\begin{tabularx}{\textwidth}{p{0.5cm}>{\raggedright}p{8cm}p{1cm}RR}
+    \toprule
+    \textbf{Pos.} & \textbf{Bezeichnung} & \textbf{Stk.} & \textbf{Einzelpreis inkl. MwSt.} & \textbf{Gesamtpreis inkl. MwSt.}\\
+    \toprule
+    1 & Teilnehmergebühren und Reisekosten für eine internationale Konferenz wie z. B. „IEEE International Conference on Industrial Informatics" (INDIN) 2027 und 2028 (Kalkulation auf Basis INDIN 2023 in Peking):
+    \newline• Bahn: 100 €
+    \newline• Flug: 900 €
+    \newline• Hotel: 4x150 €
+    \newline• Konferenzbeitrag: 875 €
+    \newline• Transfer und Tagegeld: 150 €
+    & 2 & 2.625,00~€ & 5.250,00~€ \\
+    \midrule
+    2 & Teilnahmegebühren und Reisekosten für eine nationale Konferenz (z. B. WGP Jahreskongress 2027):
+    \newline• Hin- und Rückreis: 400 €
+    \newline• Hotel: 3x120 €
+    \newline• Konferenzbeitrag: 800 €
+    & 1 & 1.560,00~€ & 1.560,00~€ \\
+    \bottomrule
+    & & & \textbf{Gesamt:} & 6.810,00~€ \\
+    \bottomrule
+ \end{tabularx}
+
+\subsubsubsection{Mittel für wissenschaftliche Gäste \textnormal{(ausgenommen Mercator-Fellow)}}
+Entfällt.
+
+\subsubsubsection{Mittel für Versuchstiere}
+Entfällt.
+
+\subsubsubsection{Sonstige Mittel}
+Entfällt.
+
+\subsubsubsection{Publikationsmittel}
+
+Entfällt.
+% Explain how open access publication will be payed and request money if needed.
+
+\subsubsection{Investitionsmittel}
+
+\subsubsubsection{Geräte über 10.000 Euro}
+Entfällt.
+
+\subsubsubsection{Großgeräte über 50.000 Euro}
+Entfällt.
+
+% If no optional modules are needed, we can summarize them with 7.2-7.8 - as below.
+% Otherwise, comment out the subsection definition below and comment in the individual module subsections below.
+% Note that the numberings need to be correct, so always uncomment all section.
+%\subsection*{7.2-7.8 -}
+
+\subsection{Modul Eigene Stelle}
+Entfällt.
+
+\subsection{Modul Vertretung}
+Entfällt.
+
+\subsection{Modul Rotationsstellen}
+Entfällt.
+
+\subsection{Modul Mercator Fellow}
+Entfällt.
+
+\subsection{Modul Projektspezifische Workshops}
+Entfällt.
+
+\subsection{Modul Wissenschaftskommunikation}
+Entfällt.
+
+\subsection{Modul Pauschale für Chancengleichheitsmaßnahmen}
+Entfällt.
+
+%\subsection{Module Temporary Substitute for Clinicians}
+
+%\subsection{Module Mercator Fellows}
+
+%\subsection{Module Project-Specific Workshops}
+
+%\subsection{Module Public Relations}
+
+%\subsection{Module Standard Allowance for Gender Equality Measures}

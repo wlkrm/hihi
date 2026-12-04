@@ -1,0 +1,388 @@
+\newenvironment{meilensteine}
+    {\underline{Meilensteine:}\begin{minipage}[t]{0.85\linewidth}\setstretch{.8}\begin{itemize}[itemsep=2pt,parsep=0pt,topsep=2pt]  \setlength\leftmargin{0pt}
+      \setlength\itemindent{-12pt}  }
+    {\end{itemize}\end{minipage}}
+
+
+\section{Ziele und Arbeitsprogramm}
+\vspace{-0.3cm}
+\subsection{Voraussichtliche Gesamtdauer des Projekts}
+\vspace{-0.3cm}
+Die voraussichtliche Gesamtdauer des Projekts beträgt 24 Monate.
+\vspace{-0.3cm}
+\subsection{Ziele}
+\vspace{-0.3cm}
+Die Analyse des Stands der Technik zeigt drei wesentliche Defizite: Erstens optimieren bestehende GPU-Scheduler auf Deadline-Einhaltung statt auf isochrone Ausführung mit begrenztem Jitter. Zweitens fehlt ein formales Ausführungsmodell, das CPU- und GPU-Zeitverhalten als integriertes Problem beschreibt. Drittens existieren keine Algorithmen zur Deployment-Optimierung, die CPU- und GPU-Ressourcen unter Echtzeitanforderungen gemeinsam berücksichtigen. Diese Defizite verhindern den systematischen Einsatz von GPU-beschleunigten Berechnungen in virtualisierten Echtzeit-Steuerungssystemen.
+Auf Basis dieser Analyse wird die These aufgestellt: \textit{Durch isochrones GPU-Scheduling, ein integriertes CPU/GPU-Ausführungsmodell und eine anforderungsgetriebene Deployment-Optimierung kann die deterministische Ausführung GPU-beschleunigter Berechnungen in virtualisierten Echtzeit-Steuerungssystemen erreicht werden.} Diese These soll im beantragten Projekt überprüft werden.
+
+Die Forschungsfrage lautet: \textit{Durch welche Ausführungs- und Orchestrierungs-Methodik können GPU-beschleunigte Berechnungen in Container-basierten Echtzeit-Steuerungssystemen so integriert werden, dass isochrone Ausführung mit begrenztem Jitter, formale Schedulability-Garantien und automatische Deployment-Optimierung erreicht werden?}
+
+Zur Beantwortung dieser Forschungsfrage werden drei Teilziele verfolgt:
+
+\textbf{Teilziel 1: Isochrones GPU-Echtzeit-Scheduling.}
+Bestehende GPU-Scheduler optimieren auf Deadline-Einhaltung und garantieren keine isochrone Ausführung mit begrenztem Jitter. Für zyklische Steuerungsanwendungen ist jedoch eine deterministische Ausführung mit definierten Latenz- und Jitter-Grenzen erforderlich. Ziel ist die Entwicklung von GPU-Scheduling-Methoden, die das Time-Triggered-Paradigma unterstützen und in Container integrierbar sind.
+
+\textbf{Teilziel 2: Formales Ausführungsmodell und CPU/GPU-Co-Scheduling.}
+Die Kopplung von CPU-Tasks und GPU-Kernels erfordert eine integrierte Betrachtung beider Recheneinheiten. Es fehlen formale Modelle, die das Zeitverhalten von CPU/GPU-Anwendungen beschreiben und periodische Ausführungsmuster mit garantierten Startzeitpunkten ermöglichen. Ziel ist die Entwicklung eines Ausführungsmodells mit zugehöriger Schedulability-Analyse für isochrone Echtzeitanforderungen.
+
+\textbf{Teilziel 3: Anforderungsgetriebene Deployment-Optimierung.}
+Für die Bereitstellung in Container-Orchestrierungen fehlen Algorithmen, die CPU- und GPU-Ressourcen unter Echtzeitanforderungen gemeinsam optimieren. Ziel ist die automatische Berechnung von Deployment-Konfigurationen, die alle spezifizierten Timing-Constraints erfüllen.
+
+\subsection{Arbeitsprogramm inkl. vorgesehener Untersuchungsmethoden}
+\vspace{-0.3cm}
+Das Arbeitsprogramm gliedert sich in vier Arbeitspakete, deren logische Zusammenhänge in Abbildung~\ref{fig:forschungsfrage} dargestellt sind. 
+% Work Program Overview Figure
+AP1 entwickelt deterministische GPU-Scheduling-Methoden für isochrone Echtzeit und adressiert damit die erste Teillösung. AP2 erarbeitet das formale Ausführungsmodell für CPU/GPU-gekoppelte Steuerungsanwendungen mit zugehöriger Schedulability-Analyse und adressiert damit die zweite Teillösung. AP3 entwickelt Algorithmen zur Berechnung optimaler Deployment-Konfigurationen und adressiert damit die dritte Teillösung der Orchestrierung. AP4 validiert die Ergebnisse an einem Visual-Servoing-Demonstrator.
+\begin{figure}[h]
+    \centering
+    \begin{tikzpicture}[
+        wp/.style={draw, thick, rounded corners=4pt, minimum width=3.2cm, minimum height=1.3cm, align=center, font=\scriptsize, fill=gray!8},
+        problem/.style={draw, thick, rounded corners=3pt, minimum width=7cm, minimum height=0.7cm, align=center, font=\scriptsize, fill=gray!20},
+        arrow/.style={-{Stealth[scale=0.8]}, thick},
+        arrowdashed/.style={-{Stealth[scale=0.8]}, thick, dashed, gray!60}
+    ]
+        % Three solutions at top
+        \node[problem, minimum width=4cm] (tl1) at (-3.5,3) {\textbf{Teillösung 1:} GPU-Echtzeit};
+        \node[problem, minimum width=4cm] (tl2) at (2,3) {\textbf{Teillösung 2:} Co-Scheduling};
+        \node[problem, minimum width=4cm] (tl3) at (7.5,3) {\textbf{Teillösung 3:} Orchestrierung};
+        
+        % Work packages
+        \node[wp, fill=blue!10] (ap1) at (-3.5,1.3) {\textbf{AP1}\\GPU-Echtzeit-\\Scheduling};
+        \node[wp, fill=green!10] (ap2) at (2,1.3) {\textbf{AP2}\\Ausführungsmodell\\\& Co-Scheduling};
+        \node[wp, fill=yellow!15] (ap3) at (7.5,1.3) {\textbf{AP3}\\Deployment-\\Optimierung};
+        \node[wp, fill=orange!15] (ap4) at (2,-0.8) {\textbf{AP4}\\Validierung \& Demonstrator};
+        
+        % Arrows from solutions to WPs
+        \draw[arrow] (tl1.south) -- (ap1.north);
+        \draw[arrow] (tl2.south) -- (ap2.north);
+        \draw[arrow] (tl3.south) -- (ap3.north);
+        
+        % Horizontal arrows between WPs
+        \draw[arrow] (ap1.east) -- node[above, font=\tiny] {Timing} (ap2.west);
+        \draw[arrow, <->] (ap2.east) -- node[above, font=\tiny] {Modell} (ap3.west);
+        
+        % Arrows to validation
+        \draw[arrowdashed] (ap1.south) -- ++(0,-0.5) -| (ap4.north west);
+        \draw[arrowdashed] (ap2.south) -- (ap4.north);
+        \draw[arrowdashed] (ap3.south) -- ++(0,-0.5) -| (ap4.north east);
+        
+    \end{tikzpicture}
+    \caption{Struktur des Arbeitsprogramms: AP1 adressiert isochrones GPU-Echtzeit-Scheduling (Teillösung~1), AP2 entwickelt das Ausführungsmodell für CPU/GPU-Co-Scheduling (Teillösung~2), AP3 realisiert die Deployment-Optimierung für die Orchestrierung (Teillösung~3), AP4 validiert die Ergebnisse.}\label{fig:forschungsfrage}
+\end{figure}
+
+%AP1,------------------------------------------------------------------
+\wpdef{1}{}{Isochrones GPU-Echtzeit-Scheduling}
+\vspace{-0.3cm}
+\underline{Problem:} 
+Die erste Teillösung erfordert eine deterministische Ausführung von GPU-Kernels für den Einsatz in Echtzeitsteuerungen. Der Stand der Technik zeigt, dass GPUs ursprünglich nicht für harte Echtzeitsysteme entwickelt wurden, weshalb das Zeitverhalten von Speicheroperationen und GPU-Scheduling Schwankungen unterliegt. Ein zentrales Defizit besteht darin, dass bestehende GPU-Scheduling-Ansätze überwiegend \textit{Deadline-basiert} arbeiten~\cite{Zou.2023,Golyanik.2017,Hartmann.2019}. Diese garantieren lediglich eine obere Schranke für die Fertigstellung, jedoch keine \textit{isochrone} Ausführung mit begrenztem Jitter, wie sie für zyklische Steuerungsanwendungen erforderlich ist. Die bestehenden Ansätze, angepasste Treiber, persistente Threads und native Features, wurden bisher nicht systematisch hinsichtlich Latenz und Jitter verglichen. Zudem betrachten alle Arbeiten GPU-Echtzeit isoliert von Container-Orchestrierungen und adressieren das Event-Triggered-Paradigma statt des für Steuerungen erforderlichen Time-Triggered-Paradigmas~\cite{Obermaisser.2005}.
+
+\underline{Ziel:}
+Die Entwicklung isochroner GPU-Scheduling-Methoden für Container-Umgebungen bildet das Ziel dieses Arbeitspakets und adressiert das im Fazit identifizierte Defizit der fehlenden Jitter-Minimierung. Die Methoden sollen die deterministische Ausführung von GPU-Kernels mit definierten Latenz- und Jitter-Grenzen ermöglichen, wobei Grenzwerte von unter 10\,ms Latenz und unter 1\,ms Jitter angestrebt werden. Die Integration in PREEMPT\_RT-basierte Container-Umgebungen ist dabei sicherzustellen, um die Kompatibilität mit bestehenden industriellen Steuerungssystemen zu gewährleisten. Die Ergebnisse bilden die Grundlage für das CPU/GPU-Co-Scheduling in AP2.
+
+\underline{Vorgehensweise:}
+Im ersten Schritt werden die drei GPU-Scheduling-Ansätze aus dem Stand der Technik, angepasste Treiber~\cite{Kato.2011,Schnitzer.2019}, persistente Threads~\cite{Gupta.2012,Liang.2015} und native Features~\cite{Golyanik.2017,Hartmann.2019}, systematisch verglichen. Die bestehenden Ansätze werden dabei von der Deadline-basierten Optimierung, wie sie bei RTGPU~\cite{Zou.2023} und S\textsuperscript{3}DNN~\cite{Zhou.2018} verwendet wird, auf isochrones Scheduling mit Jitter-Minimierung erweitert. Für jeden Ansatz werden Latenz- und Jitter-Messungen mit repräsentativen Workloads durchgeführt, die CNN-Inferenz, Matrixoperationen und Bildverarbeitung umfassen. Der Vergleich erfolgt hinsichtlich des Implementierungsaufwands (gemessen an Codezeilen und Entwicklungszeit), des erreichbaren Determinismus (charakterisiert durch Jitter-Verteilungen) sowie der Kompatibilität mit existierenden Bibliotheken wie OpenCV und TensorRT. Zusätzlich werden die Messungen auf zwei Rechnersystemarchitekturen (dedizierte GPU und GPU/CPU mit geteiltem Speicher) ausgeführt, um deren Einfluss zu identifizieren.
+
+Für den als optimal identifizierten Ansatz wird im zweiten Schritt die Integration in Container-Umgebungen entwickelt. Aufbauend auf dem NVIDIA Device Plugin für Kubernetes~\cite{NVIDIADevicePlugin.2024} und den eigenen Vorarbeiten zur Echtzeit-Container-Orchestrierung~\cite{Walker.2024.Orch} wird die Container-Laufzeit um Ressourcenschnittstellen für GPU-Quoten erweitert. Die Konfiguration von Speicher-Allokation und -Transfer wird dabei an die GPU-Speicheranalysen aus~\cite{Ali.2018,Capodieci.2017} angepasst, mit Fokus auf deterministische Transferzeiten. Der Vergleich von Nvidia (CUDA) und Intel (OpenCL) GPUs hinsichtlich ihrer Echtzeiteignung wird durchgeführt, um die Anwendbarkeit auf verbreitete Hardware zu überprüfen, eine Lücke im Stand der Technik, da bisherige Arbeiten primär auf CUDA fokussieren.
+
+\begin{meilensteine}
+  \item M1.1: Systematischer Vergleich der GPU-Scheduling-Ansätze (Monat 3)
+  \item M1.2: Implementierung der Container-GPU-Integration (Monat 6)
+  \item M1.3: Vergleich von Nvidia und Intel GPUs (Monat 9)
+  \item M1.4: Validierung durch Echtzeit-Benchmarks (Monat 12)
+\end{meilensteine}
+
+\vspace{2mm}
+\begin{changemark}
+\underline{Erkenntnisgewinn:} Es wird geklärt, welcher GPU-Scheduling-Ansatz auf dedizierter und integrierter GPU welche Latenz- und Jitter-Grenzen in Container-Umgebungen erreicht und wo die architekturellen Grenzen isochroner Ausführung liegen.
+
+\underline{Risiko:} Aufgrund des undokumentierten internen GPU-Schedulings~\cite{Yang.2018,Otterness.2017} ist offen, ob die angestrebten Jitter-Grenzen von unter 1\,ms auf Standardhardware erreicht werden. Wenn nicht, wird die erreichbare Untergrenze je Architektur charakterisiert.
+\end{changemark}
+
+
+%AP2,------------------------------------------------------------------
+\wpdef{2}{}{CPU/GPU-Co-Scheduling und Ausführungsmodell}
+\vspace{-0.3cm}
+\underline{Problem:} 
+Die zweite Teillösung erfordert ein echtzeitfähiges CPU/GPU-Co-Scheduling. Hierfür fehlt ein formales Ausführungsmodell, das die zeitlichen Zusammenhänge zwischen CPU-Tasks und GPU-Kernels beschreibt. Existierende Modelle~\cite{Zou.2023,Xiang.2019} fokussieren auf Deadline-basierte Response-Time-Analyse und erfassen nur die Worst-Case-Laufzeit $(C_i^{CPU}, C_i^{GPU})$, jedoch nicht die für isochrone Echtzeit relevanten Parameter Periode~$P$, Jitter~$J$ und Startzeitpunkt. Ohne ein Modell, das isochrone Zeitanforderungen abbildet, ist weder eine Schedulability-Analyse noch eine systematische Optimierung des Deployments möglich. Insbesondere muss das Modell synchrone und asynchrone Ausführungsmuster, Speichertransfers zwischen CPU- und GPU-Speicher sowie Abhängigkeiten zwischen Berechnungsphasen abbilden können, und dabei das Time-Triggered-Paradigma~\cite{Obermaisser.2005} statt des üblichen Event-Triggered-Paradigmas unterstützen.
+
+\underline{Ziel:}
+Die Entwicklung eines Ausführungsmodells für CPU/GPU-gekoppelte Steuerungsanwendungen ist das Ziel dieses Arbeitspakets und adressiert das im Fazit identifizierte Defizit des fehlenden formalen Modells. Das Modell soll die zeitlichen Zusammenhänge zwischen CPU- und GPU-Ausführung formal beschreiben, wobei synchrone und asynchrone Ausführungsmuster sowie Speichertransfers modelliert werden. Die zugehörige Schedulability-Analyse für gemischte CPU/GPU-Workloads ermöglicht Timing-Garantien vor dem Deployment und bildet die Grundlage für die Deployment-Optimierung in AP3.
+
+\underline{Vorgehensweise:}
+Der methodische Ansatz kombiniert formale Modelle mit algorithmischer Analyse in drei Phasen und erweitert bestehende Ansätze um isochrone Echtzeitanforderungen~(vgl. Abbildung~\ref{fig:coscheduler}).
+
+\begin{figure}[h]
+    \centering
+    \begin{tikzpicture}[
+        phase/.style={draw, thick, rounded corners=3pt, minimum width=2.8cm, minimum height=1.5cm, align=center, font=\scriptsize, fill=gray!8},
+        arrow/.style={-{Stealth[scale=0.55]}, thick},
+        data/.style={draw, thick, rounded corners=1pt, minimum width=1.8cm, minimum height=0.6cm, font=\tiny, fill=white},
+        timeline/.style={-{Stealth[scale=0.7]}, thick, gray!50},
+        task/.style={draw, thick, minimum width=0.4cm, minimum height=0.3cm, font=\tiny, inner sep=0pt}
+    ]
+        % Phases at top
+        \node[phase] (p1) at (-3.5,2.5) {\textbf{Phase 1}\\Formales\\Ressourcenmodell};
+        \node[phase] (p2) at (0,2.5) {\textbf{Phase 2}\\Schedulability-\\Analyse};
+        \node[phase] (p3) at (3.5,2.5) {\textbf{Phase 3}\\DSL für\\Timing-Const.};
+        
+        % Arrows between phases
+        \draw[arrow] (p1.east) -- (p2.west);
+        \draw[arrow] (p2.east) -- (p3.west);
+        
+        % Task model visualization
+        \node[font=\scriptsize\bfseries] at (-5,0.8) {Task $\tau_i$:};
+        
+        % Timeline
+        \draw[timeline] (-5.5,0) -- (-1,0);
+        \node[font=\tiny] at (-1.2,-0.2) {$t$};
+        
+        % CPU phases
+        \node[task, fill=gray!30, inner sep=3pt] (c1) at (-5,0.35) {CPU};
+        \node[task, fill=gray!15, inner sep=3pt] (m1) at (-4.2,0.35) {mem};
+        \node[task, fill=yellow!30, inner sep=3pt] (g1) at (-3.4,0.35) {GPU};
+        \node[task, fill=gray!15, inner sep=3pt] (m2) at (-2.6,0.35) {mem};
+        \node[task, fill=gray!30, inner sep=3pt] (c2) at (-1.8,0.35) {CPU};
+        
+        % Arrows showing flow
+        \draw[arrow, gray!60, scale=0.5] (c1.east) -- (m1.west);
+        \draw[arrow, gray!60, scale=0.5] (m1.east) -- (g1.west);
+        \draw[arrow, gray!60, scale=0.5] (g1.east) -- (m2.west);
+        \draw[arrow, gray!60, scale=0.5] (m2.east) -- (c2.west);
+        
+        % Annotations
+        \node[font=\tiny, anchor=north] at (-5,0) {$C_i^{CPU}$};
+        \node[font=\tiny, anchor=north] at (-3.4,0) {$C_i^{GPU}$};
+        \node[font=\tiny, anchor=north] at (-4.2,0) {$T_i^{mem}$};
+        
+        % Response time calculation
+        \node[data] (rt) at (0,0.3) {$R_i \leq D_i$};
+        \node[font=\tiny, text=gray!60, anchor=north] at (0,-0.1) {Antwortzeit-Analyse};
+        
+        % DSL example
+        \node[data, minimum width=2.2cm] (dsl) at (3.5,0.3) {\texttt{period: 10ms}};
+        \node[font=\tiny, text=gray!60, anchor=north] at (3.5,-0.1) {Deklarative Spec.};
+        
+        % Connecting arrows
+        \draw[arrow, dashed, gray!50] (-3.5,1.6) -- (-3.5,0.7);
+        \draw[arrow, dashed, gray!50] (0,1.6) -- (0,0.7);
+        \draw[arrow, dashed, gray!50] (3.5,1.6) -- (3.5,0.7);
+    \end{tikzpicture}
+    \caption{Methodischer Ansatz für AP2: Formales Ressourcenmodell mit CPU/GPU-Phasen, Schedulability-Analyse zur Ableitung von Timing-Garantien und DSL zur deklarativen Spezifikation.}\label{fig:coscheduler}
+\end{figure}
+
+In der ersten Phase wird ein formales Ressourcenmodell entwickelt, das die existierenden Task-Modelle von \citeauthor{Zou.2023}~\cite{Zou.2023} und \citeauthor{Xiang.2019}~\cite{Xiang.2019} um GPU-spezifische Annotationen für isochrone Echtzeit erweitert. Während diese Modelle nur die Worst-Case-Laufzeit erfassen, wird das Modell um die für isochrone Echtzeit relevanten Parameter Periode~$P$, Jitter~$J$ und Startzeitpunkt ergänzt. Für jeden GPU-beschleunigten Task $\tau_i$ wird ein Tupel $(C_i^{CPU}$, $C_i^{GPU}$, $T_i^{mem}$, $P_i$, $D_i)$ definiert, wobei $C_i^{CPU}$ und $C_i^{GPU}$ die Worst-Case Execution Times auf CPU bzw. GPU bezeichnen, $T_i^{mem}$ die Speichertransferzeit, $P_i$ die Periode und $D_i$ die Deadline. Das Modell erfasst die Abhängigkeiten zwischen CPU-Phasen und GPU-Phasen als gerichteten azyklischen Graphen (DAG), aufbauend auf den eigenen Vorarbeiten zu DAG-basiertem Container-Scheduling~\cite{Walker.202.DAG}, die Speicherallokation und den -transfer zwischen CPU- und GPU-Speicher sowie die Synchronisationspunkte.
+
+In der zweiten Phase wird auf Basis des formalen Modells eine Schedulability-Analyse für CPU/GPU-Workloads entwickelt. Die Response-Time-Analyse aus~\cite{Zou.2023,Xiang.2019} wird dabei vom Event-Triggered-Paradigma auf das Time-Triggered-Paradigma~\cite{Obermaisser.2005} erweitert, wie es für zyklische Steuerungsanwendungen erforderlich ist. Die Analyse berücksichtigt dabei Ressourcenkonflikte auf der GPU bei mehreren konkurrierenden Kernels, Blockierung durch Speichertransfers sowie Interferenz zwischen CPU-Tasks und GPU-koordinierenden Threads. Die Erkenntnisse von \citeauthor{Verner.2014}~\cite{Verner.2014} zu periodischem GPU-Scheduling werden dabei von Multi-GPU-Systemen auf CPU/GPU-Co-Scheduling übertragen. Als Ergebnis liefert die Analyse obere Schranken für die Antwortzeiten sowie Jitter-Garantien.
+
+In der dritten Phase wird zur Spezifikation des gewünschten Zeitverhaltens eine domänenspezifische Beschreibungssprache (DSL) entwickelt. Aufbauend auf den eigenen Vorarbeiten zu DSLs für verteilte Echtzeitsysteme~\cite{Walker.2024.DSL} ermöglicht die DSL die deklarative Angabe von Timing-Constraints, Abhängigkeiten und Ressourcenanforderungen für CPU/GPU-Anwendungen und dient als Eingabe für die Deployment-Optimierung in AP3.
+
+\begin{meilensteine}
+  \item M2.1: Formales Ausführungsmodell spezifiziert (Monat 6)
+  \item M2.2: Schedulability-Analyse implementiert (Monat 12)
+  \item M2.3: DSL für Timing-Constraints (Monat 15)
+\end{meilensteine}
+
+\vspace{2mm}
+\begin{changemark}
+\underline{Erkenntnisgewinn:} Es wird gezeigt, wie sich die zeitgesteuerte, isochrone Ausführung CPU/GPU-gekoppelter Anwendungen formal beschreiben und analysieren lässt, sodass obere Antwortzeit- und Jitter-Schranken vor dem Deployment abgeleitet werden können.
+
+\underline{Risiko:} Es ist offen, ob die Schranken trotz der GPU-Intransparenz hinreichend eng ausfallen, anstatt durch konservative Annahmen zu pessimistisch zu werden. Dem wird durch die messtechnisch abgesicherten Timing-Parameter aus AP1 begegnet.
+\end{changemark}
+
+%AP3,------------------------------------------------------------------
+\wpdef{3}{}{Orchestrierung und Deployment-Optimierung}
+\vspace{-0.3cm}
+\underline{Problem:} 
+Die dritte Teillösung erfordert eine übergeordnete Methode zur Orchestrierung von Anwendungen mit CPU/GPU-Workloads. Die Berechnung optimaler Deployment-Konfigurationen für CPU/GPU-Anwendungen stellt ein kombinatorisches Optimierungsproblem dar. Es müssen Container auf Rechnerknoten zugewiesen, CPU-Ressourcen (Kerne, Bandbreite) und GPU-Ressourcen (Zeitschlitze, Speicher) allokiert sowie die Einhaltung aller Timing-Constraints sichergestellt werden. Bestehende Container-Scheduler berücksichtigen GPU-Ressourcen nicht unter Echtzeitaspekten, wodurch eine manuelle Konfiguration erforderlich ist, die fehleranfällig und zeitaufwändig ist.
+
+\underline{Ziel:}
+Die Entwicklung von Algorithmen zur Berechnung optimaler Deployment-Konfigurationen ist das Ziel dieses Arbeitspakets und adressiert das im Fazit identifizierte Defizit der fehlenden Deployment-Optimierung. Die Algorithmen sollen basierend auf der Anforderungsbeschreibung aus AP2 automatisch CPU- und GPU-Ressourcen ermitteln, die die beschriebenen Echtzeitanforderungen erfüllen. Die Schedulability aller Anwendungen wird vor dem Deployment garantiert. Darüber hinaus muss die Skalierbarkeit für industrielle Anwendungsszenarien mit mehreren Rechnerknoten und dutzenden von Containern gewährleistet sein.
+
+\underline{Vorgehensweise:}
+Der methodische Ansatz kombiniert Constraint-basierte Optimierung mit Heuristiken in drei Phasen und erweitert bestehende Container-Scheduler um GPU-Echtzeitaspekte.
+
+In der ersten Phase wird das Deployment-Problem als Constraint-Satisfaction-Problem (CSP) formuliert. Bestehende Echtzeit-Container-Orchestrierungen wie RT-Kubernetes~\cite{Fiori.2022}, REACT~\cite{Struhar.2021,Struhar.2024} und K4.0s~\cite{Barletta.2024} werden analysiert und um GPU-Ressourcen unter Echtzeitanforderungen erweitert. Die Entscheidungsvariablen umfassen die Zuweisung von Containern zu Rechnerknoten, die CPU-Kernzuweisung und -Bandbreite sowie die GPU-Zuweisung und zeitliche Partitionierung. Als Constraints werden die Schedulability aller Tasks (basierend auf dem Modell aus AP2), GPU-Ressourcenlimits und Speicheranforderungen modelliert. Die Lösung erfolgt z.~B. mittels z3\footnote{\url{https://github.com/Z3Prover/z3}} oder genetischen Algorithmen mit domänenspezifischen Heuristiken, wobei die eigenen Vorarbeiten zu Scheduling-Algorithmen für verteilte Echtzeitanwendungen~\cite{Walker.2025.Scheduling} als Grundlage dienen.
+
+In der zweiten Phase werden neben der Schedulability weitere Optimierungsziele berücksichtigt, darunter die Minimierung der GPU-Ressourcennutzung, die Maximierung der Ressourceneffizienz und die Minimierung der Latenz. Ein Pareto-optimaler Ansatz identifiziert die Trade-offs zwischen den Zielen und ermöglicht die Auswahl geeigneter Konfigurationen basierend auf Anwendungsprioritäten.
+
+In der dritten Phase wird der Deployment-Algorithmus in die Container-Orchestrierung integriert. Aufbauend auf den eigenen Vorarbeiten zur Orchestrierung heterogener Echtzeitsteuerungscontainer~\cite{Walker.2024.Orch} umfassen die Schnittstellen die Anforderungsspezifikation in der DSL aus AP2, die automatische Konfigurationsgenerierung für Container-Laufzeit und GPU-Scheduler aus AP1 sowie einen Feedback-Loop für Laufzeit-Anpassungen.
+
+\begin{meilensteine}
+  \item M3.1: CSP-Formulierung des Deployment-Problems (Monat 12)
+  \item M3.2: Multi-Objective-Optimierung implementiert (Monat 18)
+  \item M3.3: Integration in Orchestrierung (Monat 21)
+\end{meilensteine}
+
+\vspace{2mm}
+\begin{changemark}
+\underline{Erkenntnisgewinn:} Es wird gezeigt, wie sich Container-Platzierung sowie CPU- und GPU-Ressourcenzuteilung automatisch und mit Schedulability-Garantie aus deklarativ beschriebenen Echtzeitanforderungen berechnen lassen und welche Zielkonflikte zwischen Latenz und Ressourceneffizienz bestehen.
+
+\underline{Risiko:} Das kombinatorische Optimierungsproblem kann für industrielle Größenordnungen mit mehreren Knoten und dutzenden Containern zu rechenintensiv werden. Als Fallback dienen heuristische Verfahren neben der exakten Lösung.
+\end{changemark}
+
+%AP4,------------------------------------------------------------------
+\wpdef{4}{}{Validierung und Demonstrator}
+\vspace{-0.3cm}
+\underline{Problem:} 
+Die entwickelten Methoden müssen in einem realistischen Szenario validiert werden. Insbesondere muss gezeigt werden, dass GPU-beschleunigte Echtzeitanwendungen in Container-Umgebungen mit den entwickelten Methoden deterministisch ausgeführt werden können. Darüber hinaus muss die aufgestellte These überprüft werden, dass die Optimierungen zu industriell einsetzbaren Systemen führen.
+
+\underline{Ziel:}
+Die Validierung der entwickelten Methodik durch den Aufbau eines Demonstrators mit GPU-beschleunigten Echtzeitanwendungen bildet das Ziel dieses Arbeitspakets. Systematische Messungen von Latenz, Jitter und Deadline-Einhaltung werden durchgeführt. Darüber hinaus wird die Orchestrierung validiert, insbesondere die Schedulability-Analyse aus AP2 und die automatische Deployment-Berechnung aus AP3. Der Vergleich mit dem Stand der Technik (ohne CPU/GPU-Co-Scheduling) quantifiziert die Verbesserungen.
+
+\underline{Vorgehensweise:}
+Die Validierung erfolgt an einem Visual-Servoing-Demonstrator (vgl. Abbildung~\ref{fig:internode}).
+\begin{figure}[b]
+    \centering
+    \begin{tikzpicture}[
+        box/.style={draw, thick, rounded corners=3pt, minimum height=1.2cm, align=center, font=\small},
+        smallbox/.style={draw, thick, rounded corners=2pt, minimum height=0.6cm, minimum width=1.4cm, align=center, font=\scriptsize},
+        arrow/.style={-{Stealth[scale=0.8]}, thick}
+    ]
+        % Orchestration layer (top)
+        \node[box, fill=blue!12, minimum width=8cm] (orch) at (0,3) {\textbf{Container-Orchestrierung}\\[-2pt]{\scriptsize Deployment-Optimierung (AP3) $\cdot$ CPU/GPU-Scheduling $\cdot$ Ressourcenverwaltung}};
+        
+        % Container layer (middle)
+        \node[box, fill=gray!10, minimum width=8cm, minimum height=2.2cm] (container) at (0,0.8) {};
+        \node[font=\small\bfseries, anchor=north] at (0,1.85) {Echtzeit-Container (PREEMPT\_RT)};
+        
+        % Pipeline inside container
+        \node[smallbox, fill=gray!20] (pre) at (-2.5,0.5) {Preproc.\\{\tiny CPU}};
+        \node[smallbox, fill=yellow!30] (gpu) at (-0.5,0.5) {CNN\\{\tiny GPU}};
+        \node[smallbox, fill=gray!20] (post) at (1.5,0.5) {Postproc.\\{\tiny CPU}};
+        \node[smallbox, fill=gray!25] (ctrl) at (3.2,0.5) {Ctrl};
+        
+        \draw[arrow] (pre) -- (gpu);
+        \draw[arrow] (gpu) -- (post);
+        \draw[arrow] (post) -- (ctrl);
+        
+        % Hardware layer (bottom)
+        \node[box, fill=gray!8, minimum width=8cm] (hw) at (0,-1.2) {\textbf{Hardware:} IPC + GPU (Station 5) $\cdot$ ABB YuMi $\cdot$ RGB-D Kamera};
+        
+        % Arrows between layers
+        \draw[arrow, blue!60] (orch.south) -- node[right, font=\tiny] {Deploy} (container.north);
+        \draw[arrow] (container.south) -- node[right, font=\tiny] {IO} (hw.north);
+        
+        % Validation metrics (right side)
+        \node[draw, thick, dashed, rounded corners=3pt, gray!60, minimum width=2.8cm, minimum height=2cm, align=left, font=\scriptsize, anchor=west] (metrics) at (4.5,0.8) {
+            \textbf{Validierung:}\\[2pt]
+            Latenz $< 10$\,ms\\
+            Jitter $< 1$\,ms\\
+            Deadline $> 99.9\%$\\[3pt]
+            {\tiny AP2: $R_i$ vs. Vorhersage}\\
+            {\tiny AP3: Auto vs. manuell}
+        };
+        
+        \draw[arrow, dashed, gray!50] (container.east) -- (metrics.west);
+    \end{tikzpicture}
+    \caption{Validierungsaufbau: Die Container-Orchestrierung (AP3) verwaltet den Echtzeit-Container mit CPU/GPU-Pipeline. Die Validierung prüft Timing-Metriken und vergleicht automatische mit manuellen Deployment-Konfigurationen. IPC: Industrie-PC.}\label{fig:internode}
+\end{figure}
+In der ersten Phase wird der Demonstrator an Station~5 der Stuttgarter Maschinenfabrik aufgebaut (vgl. Abschnitt~\ref{sec:ApparativeAusstattung}). Dieser umfasst den kollaborativen Zweiarm-Roboter ABB YuMi mit RGB-D Kamera sowie einen IPC mit integrierter GPU für CNN-basierte Griffbestimmung. Die Steuerungssoftware wird containerisiert mit PREEMPT\_RT ausgeführt. Die Verarbeitungspipeline umfasst Bildaufnahme, Preprocessing, CNN-Inferenz, Postprocessing und Roboterkommandierung, vollständig in Echtzeit und entsprechend der Pipeline aus Abbildung~\ref{fig:01_pipeline}.
+
+In der zweiten Phase werden für verschiedene Workloads, unterschiedliche CNN-Architekturen, Bildauflösungen und Zykluszeiten, systematisch die End-to-End-Latenz, der Jitter, die Deadline-Verletzungen und die GPU-Auslastung gemessen. Die Messungen erfolgen unter variabler Last zur Bewertung der Robustheit des Systems. Zusätzlich wird die Orchestrierung validiert, indem die automatische Deployment-Berechnung aus AP3 mit manuellen Konfigurationen verglichen wird. Die Korrektheit der Schedulability-Analyse aus AP2 wird durch Messung der tatsächlichen Antwortzeiten gegenüber den vorhergesagten Schranken überprüft.
+In der dritten Phase werden die Ergebnisse mit dem Stand der Technik verglichen, wobei isoliertes GPU-Scheduling ohne Container-Integration als Baseline dient. Die Validierungsmetriken umfassen die Verbesserung des Determinismus, die erreichbaren Zykluszeiten, die Skalierbarkeit auf mehrere GPU-Anwendungen sowie die Qualität der automatisch berechneten Deployment-Konfigurationen. Aus den Kenngrößen der Latenz und des Jitters wird der Zusammenhang zwischen Leistungs- und Echtzeitparametern bestimmt.
+
+\begin{meilensteine}
+  \item M4.1: Demonstrator aufgebaut (Monat 18)
+  \item M4.2: Systematische Messungen durchgeführt (Monat 21)
+  \item M4.3: Vergleich und Dokumentation (Monat 24)
+\end{meilensteine}
+
+\vspace{2mm}
+\begin{changemark}
+\underline{Erkenntnisgewinn:} Es wird quantitativ belegt, um wie viel Determinismus und erreichbare Zykluszeiten das CPU/GPU-Co-Scheduling gegenüber isoliertem GPU-Scheduling verbessert und wie genau die Schranken aus AP2 die gemessenen Antwortzeiten vorhersagen.
+
+\underline{Risiko:} Die am Visual-Servoing-Demonstrator gewonnenen Ergebnisse sind möglicherweise nur eingeschränkt auf andere GPU-Generationen und Anwendungen übertragbar, weshalb Workloads, CNN-Architekturen und Zykluszeiten systematisch variiert werden.
+\end{changemark}
+
+\subsubsection*{Projektverlaufsplan}
+\vspace{-0.3cm}
+
+\begin{figure}[h]
+  \centering
+    \begin{tikzpicture}[
+        bar/.style={minimum height=0.45cm, rounded corners=1pt, draw=none},
+        label/.style={font=\footnotesize, anchor=east},
+        header/.style={font=\scriptsize\bfseries},
+        milestone/.style={diamond, fill=black, minimum size=4pt, inner sep=0pt},
+        dependency/.style={-{Stealth[scale=0.5]}, thick, gray!60},
+        scale=0.85
+    ]
+        % Background grid
+        \fill[gray!5] (0,-1.5) rectangle (9.6,2.2);
+        \foreach \x in {0, 1.2, 2.4, 3.6, 4.8, 6, 7.2, 8.4} {
+            \draw[gray!20, dashed] (\x,-1.5) -- (\x,2.2);
+        }
+        \draw[gray!40] (9.6,-1.5) -- (9.6,2.2);
+        
+        % Timeline header
+        \node[header, anchor=west] at (-2.8,2.5) {Arbeitspaket};
+        \foreach \x/\q in {0.6/Q1, 1.8/Q2, 3.0/Q3, 4.2/Q4, 5.4/Q5, 6.6/Q6, 7.8/Q7, 9.0/Q8} {
+            \node[font=\scriptsize] at (\x,2.5) {\q};
+        }
+        % Year markers
+        \draw[thick] (0,2.15) -- (0,2.35);
+        \draw[thick] (4.8,2.15) -- (4.8,2.35);
+        \draw[thick] (9.6,2.15) -- (9.6,2.35);
+        \node[font=\tiny] at (2.4,2.8) {Jahr 1};
+        \node[font=\tiny] at (7.2,2.8) {Jahr 2};
+        
+        % AP1 Kopplung (Monate 1-12)
+        \node[label] at (-0.2,1.6) {\textbf{AP1} Kopplung};
+        \fill[gray!35] (0,1.4) rectangle (4.7,1.8);
+        \fill[gray!20] (4.7,1.4) rectangle (4.8,1.8); % overlap indicator
+        \node[milestone] at (2.4,1.6) {};
+        \node[milestone] at (4.6,1.6) {};
+        \node[font=\tiny, gray!60, anchor=west] at (4.9,1.6) {12M};
+        
+        % AP2 Modell (Monate 4-15)
+        \node[label] at (-0.2,0.9) {\textbf{AP2} Modell};
+        \fill[gray!30] (1.2,0.7) rectangle (5.9,1.1);
+        \node[milestone] at (3.6,0.9) {};
+        \node[milestone] at (5.8,0.9) {};
+        \node[font=\tiny, gray!60, anchor=west] at (6.0,0.9) {15M};
+        
+        % AP3 Deployment (Monate 10-21)
+        \node[label] at (-0.2,0.2) {\textbf{AP3} Deployment};
+        \fill[gray!25] (3.6,0.0) rectangle (8.3,0.4);
+        \node[milestone] at (6.0,0.2) {};
+        \node[milestone] at (8.2,0.2) {};
+        \node[font=\tiny, gray!60, anchor=west] at (8.4,0.2) {21M};
+        
+        % AP4 Validierung (Monate 13-24)
+        \node[label] at (-0.2,-0.5) {\textbf{AP4} Validierung};
+        \fill[gray!20] (4.8,-0.7) rectangle (9.5,-0.3);
+        \node[milestone] at (7.2,-0.5) {};
+        \node[milestone] at (9.4,-0.5) {};
+        \node[font=\tiny, gray!60, anchor=west] at (9.6,-0.5) {24M};
+        
+        % Dependencies
+        \draw[dependency] (4.7,1.45) -- (4.8,0.95);
+        \draw[dependency] (3.5,0.75) -- (3.6,0.35);
+        \draw[dependency] (5.9,0.75) -- (6.0,-0.25);
+        
+        % Legend
+        \node[font=\tiny, anchor=west] at (0,-1.2) {\textbullet\ Meilenstein};
+        \node[font=\tiny, anchor=west] at (2.5,-1.2) {\textrightarrow\ Abhängigkeit};
+        \node[font=\tiny, anchor=west] at (5.5,-1.2) {Grautöne: AP-Zuordnung};
+        
+        % Border
+        \draw[thick] (-0.05,-1.5) rectangle (9.65,2.2);
+    \end{tikzpicture}
+  \caption{Der Projektverlaufsplan.}\label{fig:gantt}
+\end{figure}
+\FloatBarrier
+\vspace{-0.3cm}
+\subsection{Umgang mit Forschungsdaten}
+\vspace{-0.3cm}
+\begin{changemark}
+Während der gesamten Projektlaufzeit werden die Ergebnisse der einzelnen Arbeitspunkte dokumentiert und bevorzugt in Fachzeitschriften als Open Access veröffentlicht.
+Daten werden vorwiegend in Form von Messdaten aus den Benchmarks in der Validierung vorliegen. Diese werden in Zeitreihendatenbanken übertragen und archiviert (voraussichtlich ca. 5–10 GB). Die einzelnen Messungen werden mittels Log-Dateien nachvollziehbar dokumentiert.
+Jeder Datensatz durchläuft vor der Veröffentlichung einen inhaltlichen und formalen Qualitätscheck durch das Kompetenzzentrum für Forschungsdaten, bei dem er auf Vollständigkeit, Verständlichkeit und Reproduzierbarkeit geprüft wird. Um dabei die künftige Nutzbarkeit der gewonnenen Roh- und Metadaten zu gewährleisten, werden diese gemäß den sogenannten Findable, Accessible, Interoperable and Reusable (FAIR) Principles gehandhabt.
+Alle Messdaten, die im Zusammenhang mit den Veröffentlichungen im Projekt stehen, werden zusätzlich im Datenrepositorium der Universität Stuttgart (DaRUS) archiviert und als Open Source verfügbar gemacht.
+Neben Messdaten wird im Rahmen des Projektes Programmcode entstehen, der auf zentralen, ausfallsicheren Servern der Universität Stuttgart über eine Versionsverwaltung gespeichert wird, um reproduzierbare Arbeitsstände bereitzustellen.
+Der Zugriff auf nicht veröffentlichte Daten ist ausschließlich innerhalb des Universitätsnetzwerks möglich und durch das Identitätsmanagement der Universität Stuttgart gegen unberechtigten Zugriff gesichert.
+Wird Quellcode der freien Wirtschaft zur Verfügung gestellt, so geschieht dies nur durch Veröffentlichung als Open Source, um Wettbewerbsverzerrungen vorzubeugen. Einschränkungen in Bezug auf spätere Veröffentlichungen sind nicht zu erwarten.
+Alle Source-Code-Dateien, die im Zusammenhang mit den Veröffentlichungen im Projekt stehen, werden per Git als Open Source verfügbar gemacht.
+Die Projektergebnisse in Form von Software-Bibliotheken für Echtzeit-Inferenz inklusive einer ausführlichen Dokumentation zur Verwendung werden abschließend ebenfalls als Open Source über GitHub der Allgemeinheit zur Verfügung gestellt.
+Dem verantwortungsvollen Umgang mit Forschungsdaten wird vom Antragsteller sowie von der weiteren Institutsleitung eine hohe Bedeutung zugemessen. Durch ihre längerfristige Beschäftigung wird dies auch nach Projektende sichergestellt.
+\end{changemark}
